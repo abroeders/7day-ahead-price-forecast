@@ -11,8 +11,8 @@ and versions follow Home Assistant's scheme: `YEAR.MONTH.N`.
 - The zones are read from the forecast module (`GET /v1/zones`) instead of a built-in list, so new zones need no
   integration update. The setup form falls back to Netherlands with a notice when the list cannot be fetched.
   Zones may carry an optional `alias_of` to share the forecast of another zone.
-- Zone aliases: a zone without a price of its own, such as Luxembourg (same market as Germany), is listed next
-  to the zone it shares. Both can be added; the alias keeps its own time zone.
+- Optional zone aliases: when the module marks a zone as sharing the market of another zone, the form adds
+  *(same market as ...)* to its name; the alias keeps its own time zone.
 - A badge with the latest release on the documentation home page and in the README; it updates itself with every
   release.
 
