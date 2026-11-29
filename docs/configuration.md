@@ -13,6 +13,9 @@ The zones are read from the forecast module, so new zones appear without an upda
 that shares the market price of another zone is shown as, for example, *Luxembourg (same market as Germany)*. If
 the list cannot be fetched, the form shows a notice and offers only the built-in zone (Netherlands).
 
+The screenshot below shows the zone choices with Germany and Luxembourg (made-up demo data). Luxembourg has the
+same market price as Germany, so both can be added and show the same price, each in its own time zone.
+
 ![Adding the base controller: zone and forecast days](images/zone-form.png)
 
 ### Available zones

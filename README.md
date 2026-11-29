@@ -11,6 +11,9 @@
 that forecasts the day-ahead price **per quarter hour for up to 7 days after the last known price day**, with a
 P10–P90 uncertainty band, and a Lovelace chart card that shows it.
 
+**Zones (countries):** the Netherlands (`NL`) and Belgium (`BE`); Germany (`DE`) and Luxembourg (`LU`, same market
+price as Germany) are planned. See [Available zones](docs/configuration.md#available-zones).
+
 ![The price chart card: published prices solid, forecast dashed with its band](docs/images/card.png)
 
 ## How accurate?
