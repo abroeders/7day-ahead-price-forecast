@@ -13,7 +13,7 @@ it does not decrease when `P` increases. `-P` and `1 - P` are therefore invalid.
 page, see [Configuration](configuration.md#forecast-days)). The integration then asks the forecast service for only
 those days (`days` query parameter, 1 to 7). The price chart card cannot show more days than you set.
 
-**Which zones can I choose?** The zones the forecast module reports. If the module cannot be reached when you
+**Which zones can I choose?** The zones the forecast module reports, see [Available zones](configuration.md#available-zones). If the module cannot be reached when you
 add the base controller, only Netherlands is offered, with a notice. A zone marked *same market as ...* has no
 price of its own and shows the forecast of the zone it shares; surcharges and VAT are set per installation in the
 formula.

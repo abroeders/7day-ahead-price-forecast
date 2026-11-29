@@ -15,6 +15,22 @@ the list cannot be fetched, the form shows a notice and offers only the built-in
 
 ![Adding the base controller: zone and forecast days](images/zone-form.png)
 
+### Available zones
+
+The forecast module has a model for these day-ahead market zones. Each zone has its own forecast and P10–P90 band
+with the same horizon and resolution.
+
+| Zone | Market | Status |
+|---|---|---|
+| `NL` | Netherlands | available |
+| `BE` | Belgium | available |
+| `DE` | Germany | planned |
+| `LU` | Luxembourg | planned; shares the market price of Germany (one bidding zone), so it will be offered as an alias of `DE` |
+
+Only zones the module reports show up in the setup form, so a planned zone appears as soon as the module serves
+it. The published [accuracy](accuracy.md) figures are for the Netherlands. Surcharges, taxes and grid fees differ per
+country and are not part of the forecast: set them in the [formula](configuration.md#sub-controllers).
+
 ### Forecast days
 Forecast day 1 is the first day after the published day-ahead prices. With fewer days the integration asks the
 forecast service for less data (`days` query parameter) and the forecast sensors carry only those days. This saves

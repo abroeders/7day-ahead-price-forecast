@@ -22,7 +22,7 @@ no custom repository is needed.
 
 ## Set up
 1. Go to **Settings → Devices & services → Add integration** and choose **Day-ahead price forecast**.
-2. Choose the market zone (for now only the Netherlands). This creates the *base controller*: it fetches the
+2. Choose the market zone (the zones with a model are listed under [Available zones](configuration.md#available-zones)). This creates the *base controller*: it fetches the
    bare market price forecast and shares it with all sub-controllers.
 3. Add one or more [sub-controllers](configuration.md#sub-controllers) to get price entities.
 
