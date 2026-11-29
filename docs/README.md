@@ -6,6 +6,9 @@ A Home Assistant integration that forecasts the day-ahead electricity price per 
 after the last known price day**, with a **P10–P90 uncertainty band**, and a Lovelace chart card that shows it. The
 forecast is made by a model of the Lectoraat Smart Energy of MNEXT. No account or API key is needed.
 
+**Zones (countries):** the Netherlands (`NL`) and Belgium (`BE`) are available; Germany (`DE`) and Luxembourg
+(`LU`, the same market price as Germany) are planned. See [Available zones](configuration.md#available-zones).
+
 | Page | What |
 |---|---|
 | [Installation](installation.md), [Configuration](configuration.md), [Entities](entities.md), [FAQ](faq.md) | the Home Assistant integration |

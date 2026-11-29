@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import date, time
 from typing import Any
 
@@ -14,6 +15,7 @@ from homeassistant.config_entries import (
     SubentryFlowResult,
 )
 from homeassistant.core import callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     BooleanSelector,
     DateSelector,
@@ -36,15 +38,26 @@ from .const import (
     CONF_ZONE,
     DEFAULT_FORECAST_DAYS,
     DEFAULT_FORMULA,
+    DEFAULT_SERVERS,
     DOMAIN,
     MAX_FORECAST_DAYS,
     SUBENTRY_CONTROLLER,
 )
-from .core.errors import FormulaError
+from .core.errors import ForecastError, FormulaError
 from .core.formula import parse
+from .core.models import MarketZone
 from .core.variants import FormulaVariant
-from .zones import ZONES
+from .core.zones import FALLBACK_ZONES
+from .providers.remote import RemoteProvider
 
+_LOGGER = logging.getLogger(__name__)
+
+ZONES_FAILED_NOTICE = {
+    "en": "\n\n**The zone list could not be fetched from the forecast module; "
+    "only the built-in zones are shown.**",
+    "nl": "\n\n**De zonelijst kon niet bij de prijsverwachtingsmodule worden opgehaald; "
+    "alleen de ingebouwde zones worden getoond.**",
+}
 WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
 
@@ -54,24 +67,58 @@ def _days_selector() -> NumberSelector:
     )
 
 
+def _zone_options(zones: dict[str, MarketZone]) -> list[SelectOptionDict]:
+    options = []
+    for zone in sorted(zones.values(), key=lambda z: z.name.casefold()):
+        label = zone.name
+        if zone.alias_of:
+            label = f"{zone.name} (same market as {zones[zone.alias_of].name})"
+        options.append(SelectOptionDict(value=zone.code, label=label))
+    return options
+
+
 class DayAheadConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
+    def __init__(self) -> None:
+        self._zones: dict[str, MarketZone] = {}
+        self._zones_failed = False
+
+    async def _http_get(self, url: str, timeout: float) -> tuple[int, bytes]:
+        session = async_get_clientsession(self.hass)
+        async with session.get(url) as response:
+            return response.status, await response.read()
+
+    def _notice(self) -> str:
+        return ZONES_FAILED_NOTICE.get(self.hass.config.language, ZONES_FAILED_NOTICE["en"])
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        if user_input is not None:
+        if not self._zones:
+            try:
+                self._zones = await RemoteProvider(DEFAULT_SERVERS, self._http_get).zones()
+            except ForecastError as err:
+                _LOGGER.warning("Cannot read the zones, using the built-in list: %s", err)
+                self._zones = FALLBACK_ZONES
+                self._zones_failed = True
+        if user_input is not None and user_input[CONF_ZONE] in self._zones:
             await self.async_set_unique_id(user_input[CONF_ZONE])
             self._abort_if_unique_id_configured()
-            zone = ZONES[user_input[CONF_ZONE]]
+            zone = self._zones[user_input[CONF_ZONE]]
             data = {**user_input, CONF_FORECAST_DAYS: int(user_input[CONF_FORECAST_DAYS])}
             return self.async_create_entry(title=zone.name, data=data)
-        options = [SelectOptionDict(value=z.code, label=z.name) for z in ZONES.values()]
         schema = vol.Schema(
             {
-                vol.Required(CONF_ZONE): SelectSelector(SelectSelectorConfig(options=options)),
+                vol.Required(CONF_ZONE): SelectSelector(
+                    SelectSelectorConfig(options=_zone_options(self._zones))
+                ),
                 vol.Required(CONF_FORECAST_DAYS, default=DEFAULT_FORECAST_DAYS): _days_selector(),
             }
         )
-        return self.async_show_form(step_id="user", data_schema=schema)
+        return self.async_show_form(
+            step_id="user",
+            data_schema=schema,
+            description_placeholders={"zones_notice": self._notice() if self._zones_failed else ""},
+        )
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None

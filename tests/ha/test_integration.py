@@ -6,6 +6,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.day_ahead_price_forecast.const import DOMAIN
 from custom_components.day_ahead_price_forecast.core.errors import ForecastError
+from custom_components.day_ahead_price_forecast.core.models import MarketZone
 
 NOW = "2026-11-28T00:20:00+01:00"
 
@@ -19,7 +20,7 @@ def _sub(formula="(P + 0.1) * 2", negative=True):
     )
 
 
-async def test_config_flow_creates_entry_once(hass: HomeAssistant) -> None:
+async def test_config_flow_creates_entry_once(hass: HomeAssistant, provider) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     assert result["type"] is FlowResultType.FORM
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"zone": "NL"})
@@ -28,6 +29,80 @@ async def test_config_flow_creates_entry_once(hass: HomeAssistant) -> None:
     again = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     result = await hass.config_entries.flow.async_configure(again["flow_id"], {"zone": "NL"})
     assert result["type"] is FlowResultType.ABORT
+
+
+async def test_config_flow_lists_zones_of_module(hass: HomeAssistant, provider) -> None:
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    options = result["data_schema"].schema["zone"].config["options"]
+    assert options == [
+        {"value": "DE", "label": "Germany"},
+        {"value": "LU", "label": "Luxembourg (same market as Germany)"},
+        {"value": "NL", "label": "Netherlands"},
+    ]
+    assert result["description_placeholders"] == {"zones_notice": ""}
+
+
+async def test_config_flow_falls_back_with_notice(hass: HomeAssistant, provider) -> None:
+    provider.zones_error = ForecastError("down")
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    options = result["data_schema"].schema["zone"].config["options"]
+    assert options == [{"value": "NL", "label": "Netherlands"}]
+    assert "could not be fetched" in result["description_placeholders"]["zones_notice"]
+
+
+async def test_config_flow_de_and_lu_coexist(hass: HomeAssistant, provider) -> None:
+    for code, title in (("DE", "Germany"), ("LU", "Luxembourg")):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"zone": code, "forecast_days": 7}
+        )
+        assert result["type"] is FlowResultType.CREATE_ENTRY
+        assert result["title"] == title
+        assert result["result"].unique_id == code
+    again = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    result = await hass.config_entries.flow.async_configure(
+        again["flow_id"], {"zone": "LU", "forecast_days": 7}
+    )
+    assert result["type"] is FlowResultType.ABORT
+
+
+async def test_alias_requests_target_zone_with_own_time_zone(
+    hass: HomeAssistant, provider, freezer
+) -> None:
+    freezer.move_to(NOW)
+    entry = MockConfigEntry(domain=DOMAIN, data={"zone": "LU"}, unique_id="LU", title="Luxembourg")
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state.name == "LOADED"
+    assert provider.fetched == ["DE"]
+    assert str(entry.runtime_data._tz) == "Europe/Luxembourg"
+
+
+async def test_setup_falls_back_for_nl_when_zones_unreachable(
+    hass: HomeAssistant, entry, provider
+) -> None:
+    provider.zones_error = ForecastError("down")
+    await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state.name == "LOADED"
+    assert provider.fetched == ["NL"]
+
+
+async def test_setup_retries_for_unknown_zone_when_zones_unreachable(
+    hass: HomeAssistant, provider
+) -> None:
+    provider.zones_error = ForecastError("down")
+    entry = MockConfigEntry(domain=DOMAIN, data={"zone": "DE"}, unique_id="DE", title="Germany")
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state.name == "SETUP_RETRY"
+
+
+async def test_invalid_time_zone_is_a_setup_error(hass: HomeAssistant, provider) -> None:
+    provider.zones_result = {"NL": MarketZone("NL", "Netherlands", "Nowhere/Land", "EUR")}
+    entry = MockConfigEntry(domain=DOMAIN, data={"zone": "NL"}, unique_id="NL", title="NL")
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state.name == "SETUP_ERROR"
 
 
 async def test_subentry_flow_validates_formula(hass: HomeAssistant, entry, provider) -> None:

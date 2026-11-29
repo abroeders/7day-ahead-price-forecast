@@ -13,6 +13,41 @@ SCHEMA_VERSION = 1
 
 
 @dataclass(frozen=True)
+class MarketZone:
+    """A market zone as reported by the forecast module."""
+
+    code: str
+    name: str
+    timezone: str
+    currency: str
+    alias_of: str | None = None
+
+    @property
+    def forecast_zone(self) -> str:
+        """Zone code to request the forecast for."""
+        return self.alias_of or self.code
+
+    @classmethod
+    def from_payload(cls, payload: Any) -> MarketZone:
+        """Parse one /v1/zones item; raise ForecastError when invalid."""
+        if not isinstance(payload, dict):
+            raise ForecastError("zone is not a JSON object")
+        alias_of = payload.get("alias_of")
+        if alias_of is not None:
+            alias_of = _text(alias_of, "alias_of")
+        zone = cls(
+            code=_text(payload.get("code"), "code"),
+            name=_text(payload.get("name"), "name"),
+            timezone=_text(payload.get("timezone"), "timezone"),
+            currency=_text(payload.get("currency"), "currency"),
+            alias_of=alias_of or None,
+        )
+        if not zone.code or not zone.name:
+            raise ForecastError("zone without code or name")
+        return zone
+
+
+@dataclass(frozen=True)
 class PricePoint:
     """One quarter hour; prices are bare market prices in EUR/kWh."""
 

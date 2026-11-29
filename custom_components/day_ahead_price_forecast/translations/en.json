@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Day-ahead price forecast",
-        "description": "Choose the market zone of the base controller and how many forecast days to fetch.",
+        "description": "Choose the market zone of the base controller and how many forecast days to fetch.{zones_notice}",
         "data": {
           "zone": "Zone",
           "forecast_days": "Forecast days"

@@ -149,3 +149,37 @@ async def test_requests_days(payload):
     http = FakeHttp({A: ok(payload), B: ok(payload)})
     await provider(http).fetch("NL", 2)
     assert all(call[0].endswith("zone=NL&days=2") for call in http.calls)
+
+
+ZONES = [
+    {"code": "NL", "name": "Netherlands", "timezone": "Europe/Amsterdam", "currency": "EUR"},
+    {"code": "DE", "name": "Germany", "timezone": "Europe/Berlin", "currency": "EUR"},
+]
+
+
+async def test_zones_ok():
+    body = (200, json.dumps(ZONES).encode())
+    http = FakeHttp({A: body, B: body})
+    zones = await provider(http).zones()
+    assert set(zones) == {"NL", "DE"}
+    assert len(http.calls) == 1
+    assert http.calls[0][0].endswith("/v1/zones")
+
+
+async def test_zones_failover_when_one_server_is_down():
+    http = FakeHttp({A: OSError("down"), B: (200, json.dumps(ZONES).encode())})
+    zones = await provider(http).zones()
+    assert set(zones) == {"NL", "DE"}
+    assert B in http.calls[-1][0]
+
+
+async def test_zones_all_down():
+    http = FakeHttp({A: OSError("down"), B: (503, b"")})
+    with pytest.raises(ForecastError, match="no server gave a zone list"):
+        await provider(http).zones()
+
+
+async def test_zones_invalid_payload_fails_over():
+    http = FakeHttp({A: (200, b"{}"), B: (200, b"not json")})
+    with pytest.raises(ForecastError, match="invalid zones"):
+        await provider(http).zones()
