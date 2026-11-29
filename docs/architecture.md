@@ -9,10 +9,12 @@ classDiagram
   class ForecastProvider {
     <<interface>>
     +fetch(zone, days) Forecast
+    +zones() dict~str, MarketZone~
   }
   class RemoteProvider {
     -servers: list~str~
     +fetch(zone, days) Forecast
+    +zones() dict~str, MarketZone~
   }
   class Forecast {
     +points: list~PricePoint~
@@ -55,6 +57,7 @@ classDiagram
   class ForecastCoordinator {
     <<base controller>>
     +zone: str
+    +zone_info: MarketZone
     +forecast_days: int
     +node: str
     -provider: ForecastProvider
@@ -75,21 +78,34 @@ classDiagram
     +native_value: mean over the days
     +attributes: per_day, hours
   }
+  class DayAheadConfigFlow {
+    +zone options from provider.zones()
+    +fallback: FALLBACK_ZONES and notice
+  }
   class ControllerSubentryFlow {
     +validates formula
   }
-  class ZonePlugin {
-    <<interface>>
+  class MarketZone {
+    <<frozen dataclass>>
     +code
     +name
-    +country
     +timezone
     +currency
-    +is_valid_price(value) bool
+    +alias_of: str or None
+    +forecast_zone: str
+    +from_payload(item) MarketZone
   }
-  class NetherlandsZone
-  ZonePlugin <|.. NetherlandsZone
+  class parse_zones {
+    <<function>>
+    +parse_zones(payload) dict~str, MarketZone~
+    +FALLBACK_ZONES: NL
+  }
   ForecastProvider <|.. RemoteProvider
+  ForecastProvider ..> MarketZone
+  RemoteProvider ..> parse_zones
+  parse_zones ..> MarketZone
+  ForecastCoordinator ..> MarketZone
+  DayAheadConfigFlow ..> ForecastProvider
   ForecastCoordinator --> ForecastProvider
   ForecastSensor --> ForecastCoordinator
   ServiceStateSensor --> ForecastCoordinator
@@ -128,6 +144,35 @@ sequenceDiagram
   C-->>Sensors: listeners notified
   Sensors->>Sensors: each forecast sensor applies its formula
 ```
+
+## Setup and zone resolution
+The zone list comes from the forecast module. An alias zone (for example LU, `alias_of` DE) has no forecast of its
+own: the forecast is requested for the target zone, while the time zone of the selected zone is used.
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant F as DayAheadConfigFlow
+  participant C as ForecastCoordinator
+  participant P as RemoteProvider
+  U->>F: add base controller
+  F->>P: zones()
+  alt module answers
+    P-->>F: zones (parse_zones)
+  else all servers fail
+    F->>F: FALLBACK_ZONES and a notice
+  end
+  F-->>U: zone form, unique_id = selected code
+  Note over C: setup of the entry
+  C->>P: zones()
+  alt unreachable and zone is NL
+    C->>C: FALLBACK_ZONES
+  else unreachable, other zone, or zone unknown
+    C-->>C: ConfigEntryNotReady
+  end
+  C->>C: time zone of the selected zone (invalid: ConfigEntryError)
+  C->>P: fetch(zone_info.forecast_zone, days)
+```
+The zone list is re-read at most once a day during the refresh, so a zone removed by the module is noticed.
 
 ## Sub-controller lifecycle
 A sub-controller is a config subentry of the base controller entry. The config flow offers *Add sub-controller*
@@ -209,7 +254,7 @@ sequenceDiagram
 ## Design patterns
 | Pattern | Where |
 |---|---|
-| Strategy | `ForecastProvider`, `ZonePlugin` |
+| Strategy | `ForecastProvider` |
 | Interpreter | `FormulaParser` |
 | Module (pure functions) | `chart-core.js`, the logic of the card |
 | Facade | `ForecastCoordinator` (one refresh shared by all sub-controllers) |

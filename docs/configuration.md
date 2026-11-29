@@ -9,6 +9,10 @@ second server) and provides the [service state and accuracy sensors](entities.md
 | Zone | the market zone, chosen when you add the base controller |
 | Forecast days | how many forecast days to fetch and show, 1 to 7 (default 7) |
 
+The zones are read from the forecast module, so new zones appear without an update of the integration. A zone
+that shares the market price of another zone is shown as, for example, *Luxembourg (same market as Germany)*. If
+the list cannot be fetched, the form shows a notice and offers only the built-in zone (Netherlands).
+
 ![Adding the base controller: zone and forecast days](images/zone-form.png)
 
 ### Forecast days
