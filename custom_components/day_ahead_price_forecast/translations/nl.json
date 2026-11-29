@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Day-ahead price forecast",
-        "description": "Kies de marktzone van de basiscontroller en hoeveel verwachtingsdagen worden opgehaald.",
+        "description": "Kies de marktzone van de basiscontroller en hoeveel verwachtingsdagen worden opgehaald.{zones_notice}",
         "data": {
           "zone": "Zone",
           "forecast_days": "Verwachtingsdagen"

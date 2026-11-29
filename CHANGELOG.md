@@ -8,8 +8,15 @@ and versions follow Home Assistant's scheme: `YEAR.MONTH.N`.
 
 ### Added
 
+- The zones are read from the forecast module (`GET /v1/zones`) instead of a built-in list, so new zones need no
+  integration update. The setup form falls back to Netherlands with a notice when the list cannot be fetched.
+  Zones may carry an optional `alias_of` to share the forecast of another zone.
 - A badge with the latest release on the documentation home page and in the README; it updates itself with every
   release.
+
+### Removed
+
+- The built-in zone plugins (`zones` package).
 
 ## [2026.11.4] - 2026-11-28
 

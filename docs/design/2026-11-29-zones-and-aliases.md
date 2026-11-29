@@ -35,15 +35,16 @@ The server side of `alias_of` is tracked in the server repository; this integrat
 
 ### Core (`core/`, no Home Assistant imports)
 
-- `core/models.py`: new frozen dataclass `ZoneInfo(code, name, timezone, currency, alias_of=None)` with
-  `forecast_zone` (property: `alias_of or code`) and `ZoneInfo.from_payload(...)` that validates types and the
-  time-zone name (`zoneinfo.ZoneInfo`); an invalid name raises `ForecastError("invalid time zone ...")`.
-- `core/zones.py`: `parse_zones(payload) -> dict[str, ZoneInfo]` (skips malformed entries, resolves/validates
-  aliases as described above) and `FALLBACK_ZONES = {"NL": ZoneInfo("NL", "Netherlands", "Europe/Amsterdam", "EUR")}`.
+- `core/models.py`: new frozen dataclass `MarketZone(code, name, timezone, currency, alias_of=None)` with
+  `forecast_zone` (property: `alias_of or code`) and `MarketZone.from_payload(...)` that validates types. The
+  time-zone name is validated in the coordinator with `dt_util.async_get_time_zone` (loading a zone file blocks the
+  event loop, so `core/` does not do it).
+- `core/zones.py`: `parse_zones(payload) -> dict[str, MarketZone]` (skips malformed entries, resolves/validates
+  aliases as described above) and `FALLBACK_ZONES = {"NL": MarketZone("NL", "Netherlands", "Europe/Amsterdam", "EUR")}`.
 
 ### Provider
 
-- `ForecastProvider.zones() -> dict[str, ZoneInfo]` (new interface method, Strategy stays).
+- `ForecastProvider.zones() -> dict[str, MarketZone]` (new interface method, Strategy stays).
 - `RemoteProvider.zones()` uses the same server shuffle and failover as `fetch`: first server that answers with a
   valid list wins; all servers failing raises `ForecastError`.
 
@@ -86,7 +87,7 @@ those the module reports; per-zone settings beyond the module's fields.
 
 ## Documentation
 
-`docs/architecture.md` (class diagram: `ZoneInfo`, `parse_zones`, `ForecastProvider.zones`; remove `ZonePlugin`;
+`docs/architecture.md` (class diagram: `MarketZone`, `parse_zones`, `ForecastProvider.zones`; remove `ZonePlugin`;
 sequence for setup), `docs/configuration.md`, `docs/faq.md` (DE and LU share one market price; surcharges and VAT
 are set per installation), the client contract, translations en + nl, screenshot of the zone form with DE and LU in
 `docs/images/` (made-up demo data, mock server).

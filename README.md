@@ -56,7 +56,7 @@ that are harder.
 
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=abroeders&repository=7day-ahead-price-forecast&category=integration)
 
-Requires Home Assistant 2026.3 or newer. Currently the Netherlands; more market zones can be added.
+Requires Home Assistant 2026.3 or newer. Zones with a model: the Netherlands and Belgium; Germany (with Luxembourg) is planned, see [Available zones](docs/configuration.md#available-zones).
 
 <p>
   <img src="docs/images/zone-form.png" alt="Choosing the market zone" width="32%">
