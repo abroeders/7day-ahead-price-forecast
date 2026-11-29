@@ -9,12 +9,12 @@ second server) and provides the [service state and accuracy sensors](entities.md
 | Zone | the market zone, chosen when you add the base controller |
 | Forecast days | how many forecast days to fetch and show, 1 to 7 (default 7) |
 
-The zones are read from the forecast module, so new zones appear without an update of the integration. A zone
-that shares the market price of another zone is shown as, for example, *Luxembourg (same market as Germany)*. If
-the list cannot be fetched, the form shows a notice and offers only the built-in zone (Netherlands).
+The zones are read from the forecast module, so new zones appear without an update of the integration. Zones
+that share a market price, such as Germany and Luxembourg, are listed as separate zones. If the list cannot be fetched, the form shows a notice and offers only the built-in zone (Netherlands).
 
 The screenshot below shows the zone choices with Germany and Luxembourg (made-up demo data). Luxembourg has the
-same market price as Germany, so both can be added and show the same price, each in its own time zone.
+same market price as Germany, so both can be added and show the same price, each in its own time zone. If the
+module marks a zone as sharing the market of another zone, the form adds *(same market as ...)* to its name.
 
 ![Adding the base controller: zone and forecast days](images/zone-form.png)
 
@@ -28,7 +28,7 @@ with the same horizon and resolution.
 | `NL` | Netherlands | available |
 | `BE` | Belgium | available |
 | `DE` | Germany | planned |
-| `LU` | Luxembourg | planned; shares the market price of Germany (one bidding zone), so it will be offered as an alias of `DE` |
+| `LU` | Luxembourg | planned; same market price as Germany (one bidding zone), listed as its own zone |
 
 Only zones the module reports show up in the setup form, so a planned zone appears as soon as the module serves
 it. The published [accuracy](accuracy.md) figures are for the Netherlands. Surcharges, taxes and grid fees differ per
