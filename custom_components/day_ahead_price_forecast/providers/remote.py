@@ -51,6 +51,7 @@ class RemoteProvider:
         servers = list(self._servers)
         self._rng.shuffle(servers)
         reasons: list[str] = []
+        unknown: list[str] = []
         for base in servers:
             url = f"{base.rstrip('/')}/v1/forecast?zone={quote(zone)}&days={days}"
             try:
@@ -63,8 +64,10 @@ class RemoteProvider:
             except Exception as err:  # noqa: BLE001 - any transport failure means failover
                 reasons.append(f"{url}: {type(err).__name__}: {err}")
                 continue
-            if status == 404:
-                raise ForecastError(f"unknown zone {zone!r} ({url})")
+            if status == 404:  # another server may already serve a zone this one does not know yet
+                unknown.append(url)
+                reasons.append(f"{url}: unknown zone")
+                continue
             if status != 200:
                 reasons.append(f"{url}: HTTP {status}")
                 continue
@@ -81,13 +84,15 @@ class RemoteProvider:
                 continue
             self._last_node = forecast.node
             return forecast
+        if unknown and len(unknown) == len(servers):
+            raise ForecastError(f"unknown zone {zone!r} ({unknown[0]})")
         raise ForecastError("no server gave a usable forecast: " + "; ".join(reasons))
 
     async def zones(self) -> dict[str, MarketZone]:
-        servers = list(self._servers)
-        self._rng.shuffle(servers)
+        """The zones of all servers together: servers may serve different zones during a rollout."""
         reasons: list[str] = []
-        for base in servers:
+        merged: dict[str, MarketZone] = {}
+        for base in self._servers:
             url = f"{base.rstrip('/')}/v1/zones"
             try:
                 status, body = await asyncio.wait_for(
@@ -96,7 +101,7 @@ class RemoteProvider:
             except TimeoutError:
                 reasons.append(f"{url}: timeout")
                 continue
-            except Exception as err:  # noqa: BLE001 - any transport failure means failover
+            except Exception as err:  # noqa: BLE001 - any transport failure means: ask the others
                 reasons.append(f"{url}: {type(err).__name__}: {err}")
                 continue
             if status != 200:
@@ -110,5 +115,8 @@ class RemoteProvider:
             if not zones:
                 reasons.append(f"{url}: no zones")
                 continue
-            return zones
-        raise ForecastError("no server gave a zone list: " + "; ".join(reasons))
+            for code, zone in zones.items():
+                merged.setdefault(code, zone)
+        if not merged:
+            raise ForecastError("no server gave a zone list: " + "; ".join(reasons))
+        return merged

@@ -45,8 +45,9 @@ The server side of `alias_of` is tracked in the server repository; this integrat
 ### Provider
 
 - `ForecastProvider.zones() -> dict[str, MarketZone]` (new interface method, Strategy stays).
-- `RemoteProvider.zones()` uses the same server shuffle and failover as `fetch`: first server that answers with a
-  valid list wins; all servers failing raises `ForecastError`.
+- `RemoteProvider.zones()` asks every server and merges the lists (first answer wins per code), because the servers
+  may serve different zones while a new zone is rolled out; no usable list from any server raises `ForecastError`.
+- `RemoteProvider.fetch()` fails over after a 404 too and raises `unknown zone` only when every server answered 404.
 
 ### Removed
 
