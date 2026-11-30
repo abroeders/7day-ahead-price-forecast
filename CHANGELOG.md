@@ -6,6 +6,13 @@ and versions follow Home Assistant's scheme: `YEAR.MONTH.N`.
 
 ## [Unreleased]
 
+## [2026.11.5] - 2026-11-30
+
+### Fixed
+
+- The setup form offers the zones of all servers together instead of those of one random server, and a forecast
+  request tries the next server after a 404, so a zone that is not yet served everywhere can still be chosen.
+
 ### Added
 
 - The zones are read from the forecast module (`GET /v1/zones`) instead of a built-in list, so new zones need no
