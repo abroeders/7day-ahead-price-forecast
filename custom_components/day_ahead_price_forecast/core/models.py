@@ -116,7 +116,7 @@ class Forecast:
 
 
 def _previous(value: Any) -> tuple[PricePoint, ...]:
-    """The optional ``previous`` list; anything malformed is dropped and never fails the forecast."""
+    """The optional ``previous`` list; anything malformed is dropped, it never fails a fetch."""
     if value is None:
         return ()
     try:
