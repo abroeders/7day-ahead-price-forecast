@@ -6,6 +6,8 @@ and versions follow Home Assistant's scheme: `YEAR.MONTH.N`.
 
 ## [Unreleased]
 
+## [2026.11.6] - 2026-11-30
+
 ### Added
 
 - The sensors get a `previous` attribute with the last forecast made before the day-ahead prices of today and
