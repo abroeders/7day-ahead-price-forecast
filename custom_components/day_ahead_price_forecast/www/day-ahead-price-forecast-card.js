@@ -187,9 +187,24 @@ class DayAheadPriceForecastCard extends HTMLElement {
     return new Intl.NumberFormat(this._locale, { maximumFractionDigits: 4 }).format(v);
   }
 
+  /** Date and time follow the region of the browser (e.g. nl-NL: "23:00"), the numbers follow the HA language. */
+  get _dateLocale() {
+    const nav = typeof navigator !== "undefined" ? (navigator.languages && navigator.languages[0]) || navigator.language : "";
+    return nav || this._locale;
+  }
+
+  /** The 12/24 hour choice of the HA profile when it is explicit, otherwise the convention of the region. */
+  get _hourCycle() {
+    const f = this._hass && this._hass.locale && this._hass.locale.time_format;
+    return f === "12" ? "h12" : f === "24" ? "h23" : undefined;
+  }
+
+  _timeFormat(options) {
+    return new Intl.DateTimeFormat(this._dateLocale, { timeZone: this._tz, hourCycle: this._hourCycle, ...options });
+  }
+
   _fmtDateTime(ms) {
-    return new Intl.DateTimeFormat(this._locale, {
-      timeZone: this._tz,
+    return this._timeFormat({
       weekday: "short",
       day: "numeric",
       month: "short",
@@ -199,17 +214,14 @@ class DayAheadPriceForecastCard extends HTMLElement {
   }
 
   _fmtTime(ms) {
-    return new Intl.DateTimeFormat(this._locale, { timeZone: this._tz, hour: "2-digit", minute: "2-digit" }).format(
-      new Date(ms),
-    );
+    return this._timeFormat({ hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
   }
 
-  _fmtDay(ms) {
-    return new Intl.DateTimeFormat(this._locale, {
-      timeZone: this._tz,
-      weekday: "short",
+  _fmtDay(ms, long = false) {
+    return this._timeFormat({
+      weekday: long ? "long" : "short",
       day: "numeric",
-      month: "short",
+      month: long ? "long" : "short",
     }).format(new Date(ms));
   }
 
@@ -393,7 +405,7 @@ class DayAheadPriceForecastCard extends HTMLElement {
     const rows = dayStats(this._model.all, this._tz)
       .map((d) => {
         const hour = (h) => (h ? `${this._fmtValue(h.value)} <small>${this._fmtTime(h.start)}</small>` : "–");
-        return `<tr class="${d.forecast ? "fcday" : ""}"><td>${esc(this._fmtDay(d.start))}${
+        return `<tr class="${d.forecast ? "fcday" : ""}"><td>${esc(this._fmtDay(d.start, true))}${
           d.forecast ? ` <small>(${t.forecast})</small>` : ""
         }</td><td>${this._fmtValue(d.average)}</td><td>${hour(d.cheapest)}</td><td>${hour(d.mostExpensive)}</td></tr>`;
       })

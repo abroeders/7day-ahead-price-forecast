@@ -53,6 +53,11 @@ option off the card looks as before.
 
 ![The card editor with the new switch](images/card-editor-previous.png)
 
+## Date and time format
+Dates and times follow the region of your browser, for example `maandag 30 november` and `23:00` in the Netherlands.
+If you chose a 12 or 24 hour clock in your Home Assistant profile, that choice is used. Labels and the editor use the
+Home Assistant language (English or Dutch).
+
 ## Reading the chart
 - **Solid line:** published day-ahead prices.
 - **Dashed line:** the forecast (the median). It starts where the published prices end.
