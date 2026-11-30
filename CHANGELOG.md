@@ -6,6 +6,8 @@ and versions follow Home Assistant's scheme: `YEAR.MONTH.N`.
 
 ## [Unreleased]
 
+## [2026.11.5] - 2026-11-30
+
 ### Fixed
 
 - The setup form offers the zones of all servers together instead of those of one random server, and a forecast
