@@ -135,7 +135,7 @@ sequenceDiagram
   P->>S1: GET forecast (days=N)
   alt answers and is fresh
     S1-->>P: forecast
-  else error, time-out or too old
+  else error, time-out, too old or 404 (zone not served there yet)
     P->>S2: GET forecast
     S2-->>P: forecast
   end
@@ -146,7 +146,8 @@ sequenceDiagram
 ```
 
 ## Setup and zone resolution
-The zone list comes from the forecast module. An alias zone (for example LU, `alias_of` DE) has no forecast of its
+The zone list comes from the forecast module: `RemoteProvider.zones()` asks every server and merges the answers, so a
+zone that only one server serves yet is still offered. An alias zone (for example LU, `alias_of` DE) has no forecast of its
 own: the forecast is requested for the target zone, while the time zone of the selected zone is used.
 ```mermaid
 sequenceDiagram

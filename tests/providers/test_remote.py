@@ -115,11 +115,17 @@ async def test_max_age_boundary(payload):
         await provider(http, max_age=timedelta(minutes=59)).fetch("NL")
 
 
-async def test_404_raises_immediately(payload):
+async def test_404_on_every_server_raises_unknown_zone(payload):
     http = FakeHttp({A: (404, b'{"error": "unknown zone: XX"}'), B: (404, b"{}")})
     with pytest.raises(ForecastError, match="unknown zone"):
         await provider(http).fetch("XX")
-    assert len(http.calls) == 1
+    assert len(http.calls) == 2
+
+
+async def test_404_fails_over_to_a_server_that_knows_the_zone(payload):
+    for seed in range(5):  # whichever server is asked first
+        http = FakeHttp({A: (404, b"{}"), B: ok(payload, "b")})
+        assert (await provider(http, rng=random.Random(seed)).fetch("NL")).node == "b"
 
 
 async def test_all_fail_lists_reasons(payload):
@@ -162,15 +168,23 @@ async def test_zones_ok():
     http = FakeHttp({A: body, B: body})
     zones = await provider(http).zones()
     assert set(zones) == {"NL", "DE"}
-    assert len(http.calls) == 1
+    assert len(http.calls) == 2
     assert http.calls[0][0].endswith("/v1/zones")
+
+
+async def test_zones_of_all_servers_are_merged():
+    only_nl = (200, json.dumps(ZONES[:1]).encode())
+    both = (200, json.dumps(ZONES).encode())
+    for seed in range(5):  # the order of the servers must not matter
+        http = FakeHttp({A: only_nl, B: both})
+        assert set(await provider(http, rng=random.Random(seed)).zones()) == {"NL", "DE"}
 
 
 async def test_zones_failover_when_one_server_is_down():
     http = FakeHttp({A: OSError("down"), B: (200, json.dumps(ZONES).encode())})
     zones = await provider(http).zones()
     assert set(zones) == {"NL", "DE"}
-    assert B in http.calls[-1][0]
+    assert len(http.calls) == 2
 
 
 async def test_zones_all_down():
