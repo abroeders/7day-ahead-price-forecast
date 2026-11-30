@@ -2,7 +2,8 @@
 
 The integration ships a Lovelace card that charts the quarter-hour prices of one forecast sensor
 ([sub-controller](configuration.md)): the published day-ahead prices as a solid line, followed by the forecast as
-a dashed line with its P10–P90 band.
+a dashed line with its P10–P90 band. Optionally the card also draws the forecast that was made before the prices
+of today and tomorrow were published, so you can see how close it was (see [Previous forecast](#previous-forecast)).
 
 ![The card with the hairline on a forecast quarter hour](images/card.png)
 
