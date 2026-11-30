@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import math
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, tzinfo
@@ -10,6 +11,7 @@ from typing import Any
 from .errors import ForecastError
 
 SCHEMA_VERSION = 1
+_LOGGER = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -70,6 +72,7 @@ class Forecast:
     accuracy: dict
     node: str
     stale: bool
+    previous: tuple[PricePoint, ...] = ()
 
     def limited_to(self, days: int, tz: tzinfo) -> Forecast:
         """Copy with the forecast cut at ``known_until`` plus ``days`` local calendar days."""
@@ -108,7 +111,21 @@ class Forecast:
             accuracy=accuracy,
             node=_text(payload.get("node", ""), "node"),
             stale=_flag(payload.get("stale", False)),
+            previous=_previous(payload.get("previous")),
         )
+
+
+def _previous(value: Any) -> tuple[PricePoint, ...]:
+    """The optional ``previous`` list; anything malformed is dropped, it never fails a fetch."""
+    if value is None:
+        return ()
+    try:
+        if not isinstance(value, list):
+            raise ForecastError("previous is not a list")
+        return tuple(_point(item, forecast=True, horizon=False) for item in value)
+    except (ForecastError, KeyError, TypeError, ValueError, AttributeError) as err:
+        _LOGGER.debug("ignoring invalid previous forecast: %r", err)
+        return ()
 
 
 def _text(value: Any, name: str) -> str:
@@ -138,7 +155,7 @@ def _number(value: Any, name: str) -> float:
     return float(value)
 
 
-def _point(item: Any, *, forecast: bool) -> PricePoint:
+def _point(item: Any, *, forecast: bool, horizon: bool = True) -> PricePoint:
     if not isinstance(item, dict):
         raise ForecastError("price point is not an object")
     start = _time(item["start"])
@@ -150,8 +167,8 @@ def _point(item: Any, *, forecast: bool) -> PricePoint:
         return PricePoint(start, end, value)
     p10 = _number(item["p10"], "p10")
     p90 = _number(item["p90"], "p90")
-    h = item["h"]
-    if isinstance(h, bool) or not isinstance(h, int) or h < 1:
+    h = item["h"] if horizon else None
+    if horizon and (isinstance(h, bool) or not isinstance(h, int) or h < 1):
         raise ForecastError(f"invalid h: {h!r}")
     if not p10 <= value <= p90:
         raise ForecastError(f"band violated at {item['start']}: {p10} {value} {p90}")

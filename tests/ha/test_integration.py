@@ -276,3 +276,50 @@ async def test_reconfigure_forecast_days(hass: HomeAssistant, entry, provider) -
     assert entry.data["forecast_days"] == 3
     await hass.async_block_till_done()
     assert entry.runtime_data.forecast_days == 3
+
+
+async def _forecast_state(hass: HomeAssistant):
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={"zone": "NL"},
+        unique_id="NL",
+        title="Netherlands",
+        subentries_data=[_sub()],
+    )
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return next(s for s in hass.states.async_all("sensor") if "forecast" in s.attributes)
+
+
+async def test_previous_attribute_is_priced_and_unrecorded(
+    hass: HomeAssistant, provider, payload, freezer
+) -> None:
+    freezer.move_to(NOW)
+    provider.payload["previous"] = [
+        {
+            "start": "2026-11-27T00:00:00+01:00",
+            "end": "2026-11-27T00:15:00+01:00",
+            "value": 0.15,
+            "p10": 0.1,
+            "p90": 0.2,
+        }
+    ]
+    state = await _forecast_state(hass)
+    assert state.attributes["previous"] == [
+        {
+            "start": "2026-11-27T00:00:00+01:00",
+            "end": "2026-11-27T00:15:00+01:00",
+            "value": 0.5,
+            "p10": 0.4,
+            "p90": 0.6,
+        }
+    ]
+    from custom_components.day_ahead_price_forecast.sensor import ForecastSensor
+
+    assert "previous" in ForecastSensor._unrecorded_attributes
+
+
+async def test_no_previous_attribute_without_data(hass: HomeAssistant, provider, freezer) -> None:
+    freezer.move_to(NOW)
+    assert "previous" not in (await _forecast_state(hass)).attributes

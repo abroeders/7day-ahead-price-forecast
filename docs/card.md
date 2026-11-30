@@ -34,11 +34,24 @@ forecast_days: 5
 | `forecast_days` | `7` | Number of forecast days to show, 1 to 7, and never more than the *Forecast days* setting of the base controller (the editor shows that maximum). Forecast day 1 is the first day after the published day-ahead prices. The published prices are always shown in full. |
 | `title` | none | Title above the chart. |
 | `show_table` | `true` | Show the table with the average and the cheapest and most expensive hour per day. |
+| `show_previous_forecast` | `false` | Also draw the previous forecast (see below). Switch in the visual editor. |
 
 `forecast_days` counts calendar days after the last known price day: with `1`, the chart shows the published
 prices plus the first day without published prices. The image below shows `forecast_days: 3`.
 
 ![The card with three forecast days](images/card-3-days.png)
+
+## Previous forecast
+With `show_previous_forecast: true` the card draws the forecast that was made *before* the day-ahead prices of
+today and tomorrow were published, as a grey dashed line with a light P10–P90 band, behind the published prices.
+That lets you see how close the forecast was. A legend appears under the chart and the tooltip shows the previous
+value of the hovered quarter hour. It only covers the published hours of today and tomorrow; without the
+`previous` attribute (for example when the forecast module does not send it yet) nothing changes. With the
+option off the card looks as before.
+
+![The card with the previous forecast](images/card-previous-forecast.png)
+
+![The card editor with the new switch](images/card-editor-previous.png)
 
 ## Reading the chart
 - **Solid line:** published day-ahead prices.
