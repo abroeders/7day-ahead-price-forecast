@@ -27,11 +27,10 @@ with the same horizon and resolution.
 |---|---|---|
 | `NL` | Netherlands | available |
 | `BE` | Belgium | available |
-| `DE` | Germany | planned |
-| `LU` | Luxembourg | planned; same market price as Germany (one bidding zone), listed as its own zone |
+| `DE` | Germany | available |
+| `LU` | Luxembourg | available; same market price as Germany (one bidding zone), listed as its own zone |
 
-Only zones the module reports show up in the setup form, so a planned zone appears as soon as the module serves
-it. The published [accuracy](accuracy.md) figures are for the Netherlands. Surcharges, taxes and grid fees differ per
+Only zones the module reports show up in the setup form, so a new zone appears as soon as the module serves it. The published [accuracy](accuracy.md) figures are for the Netherlands. Surcharges, taxes and grid fees differ per
 country and are not part of the forecast: set them in the [formula](configuration.md#sub-controllers).
 
 ### Forecast days

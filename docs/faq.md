@@ -13,6 +13,12 @@ it does not decrease when `P` increases. `-P` and `1 - P` are therefore invalid.
 page, see [Configuration](configuration.md#forecast-days)). The integration then asks the forecast service for only
 those days (`days` query parameter, 1 to 7). The price chart card cannot show more days than you set.
 
+**How do I compare the forecast with the published prices?** Switch on *Show the previous forecast* in the card
+editor ([Previous forecast](card.md#previous-forecast)): the card then draws the forecast that was made before the
+day-ahead prices of today and tomorrow were published, next to the published prices. The same data is the `previous`
+attribute of the forecast sensors ([Entities](entities.md)). It is only there when the forecast module sends it, and
+only for the published hours of today and tomorrow.
+
 **Which zones can I choose?** The zones the forecast module reports, see [Available zones](configuration.md#available-zones). If the module cannot be reached when you
 add the base controller, only Netherlands is offered, with a notice. Germany and
 Luxembourg share one market price but are separate zones; surcharges and VAT are set per installation in the
