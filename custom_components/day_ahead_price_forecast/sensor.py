@@ -63,7 +63,7 @@ class ForecastSensor(CoordinatorEntity[ForecastCoordinator], SensorEntity):
     _attr_native_unit_of_measurement = "EUR/kWh"
     _attr_suggested_display_precision = 4
     _attr_state_class = SensorStateClass.MEASUREMENT
-    _unrecorded_attributes = frozenset({"forecast", "known"})
+    _unrecorded_attributes = frozenset({"forecast", "known", "previous"})
 
     def __init__(
         self,
@@ -130,13 +130,16 @@ class ForecastSensor(CoordinatorEntity[ForecastCoordinator], SensorEntity):
         forecast = self._forecast
         if forecast is None:
             return None
-        return {
+        attributes: dict[str, Any] = {
             "zone": forecast.zone,
             "known_until": forecast.known_until.isoformat(),
             "forecast_days": self.coordinator.forecast_days,
             "known": [_dump(p) for p in forecast.known],
             "forecast": [_dump(p) for p in forecast.points],
         }
+        if forecast.previous:
+            attributes["previous"] = [_dump(p) for p in forecast.previous]
+        return attributes
 
 
 def _dump(point: PricePoint) -> dict[str, Any]:

@@ -54,3 +54,21 @@ def test_no_matching_variant(forecast):
 def test_invalid_formula_raises_at_init():
     with pytest.raises(FormulaError):
         PriceCalculator([FormulaVariant("1 - P")])
+
+
+def test_applies_to_previous(payload):
+    payload["previous"] = [
+        {
+            "start": "2026-11-27T00:00:00+01:00",
+            "end": "2026-11-27T00:15:00+01:00",
+            "value": 0.15,
+            "p10": 0.1,
+            "p90": 0.2,
+        }
+    ]
+    result = PriceCalculator([FormulaVariant("(P + 0,1) * 2")]).apply(Forecast.from_dict(payload))
+    assert (
+        result.previous[0].value,
+        result.previous[0].p10,
+        result.previous[0].p90,
+    ) == pytest.approx((0.5, 0.4, 0.6))

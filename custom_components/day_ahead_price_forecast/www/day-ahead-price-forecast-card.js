@@ -24,6 +24,8 @@ const LABELS = {
   en: {
     forecast: "forecast",
     known: "published",
+    previous: "previous forecast",
+    showPrevious: "Show the previous forecast",
     now: "now",
     day: "Day",
     average: "Average",
@@ -41,6 +43,8 @@ const LABELS = {
   nl: {
     forecast: "verwachting",
     known: "gepubliceerd",
+    previous: "eerdere verwachting",
+    showPrevious: "Toon de eerdere verwachting",
     now: "nu",
     day: "Dag",
     average: "Gemiddeld",
@@ -101,6 +105,7 @@ class DayAheadPriceForecastCard extends HTMLElement {
     }
     this._config = {
       show_table: true,
+      show_previous_forecast: false,
       ...config,
       forecast_days: clampDays(config.forecast_days ?? 7),
     };
@@ -170,6 +175,7 @@ class DayAheadPriceForecastCard extends HTMLElement {
       this._model = {
         known,
         forecast,
+        previous: this._config.show_previous_forecast === true ? toPoints(a.previous) : [],
         unit: a.unit_of_measurement || "",
         all: [...known, ...forecast],
       };
@@ -232,10 +238,11 @@ class DayAheadPriceForecastCard extends HTMLElement {
     const { v0, v1 } = this._currentView();
     const known = visibleSlice(m.known, v0, v1);
     const forecast = visibleSlice(m.forecast, v0, v1);
-    const ys = yScale(known, forecast);
+    const previous = visibleSlice(m.previous, v0, v1);
+    const ys = yScale(known, [...forecast, ...previous]);
     const x = linearScale(v0, v1, M.left, width - M.right);
     const y = linearScale(ys.min, ys.max, height - M.bottom, M.top);
-    return { width, height, t0, t1, v0, v1, known, forecast, ys, x, y };
+    return { width, height, t0, t1, v0, v1, known, forecast, previous, ys, x, y };
   }
 
   _draw() {
@@ -260,6 +267,14 @@ class DayAheadPriceForecastCard extends HTMLElement {
       .known { fill: none; stroke: var(--primary-color); stroke-width: 2; }
       .fc { fill: none; stroke: var(--primary-color); stroke-width: 2; stroke-dasharray: 5 4; }
       .band { fill: var(--primary-color); opacity: 0.18; stroke: none; }
+      .pband { fill: var(--secondary-text-color); opacity: 0.1; stroke: none; }
+      .prev { fill: none; stroke: var(--secondary-text-color); stroke-width: 2; stroke-dasharray: 5 4; }
+      .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 4px 16px 0; font-size: 12px;
+        color: var(--secondary-text-color); }
+      .legend span::before { content: ""; display: inline-block; width: 18px; margin-right: 6px;
+        border-top: 2px solid var(--primary-color); vertical-align: middle; }
+      .legend .lfc::before { border-top-style: dashed; }
+      .legend .lprev::before { border-top-style: dashed; border-top-color: var(--secondary-text-color); }
       .now { stroke: var(--secondary-text-color); stroke-width: 1; stroke-dasharray: 2 3; }
       .grabbing { cursor: grabbing; }
       .boxing { cursor: crosshair; }
@@ -296,6 +311,7 @@ class DayAheadPriceForecastCard extends HTMLElement {
         <div class="tip" hidden></div>
         <div class="sel" hidden></div>
       </div>
+      ${this._model.previous.length ? this._legend() : ""}
       ${this._config.show_table !== false ? this._table() : ""}
     </ha-card>`;
     const wrap = root.querySelector(".wrap");
@@ -318,6 +334,13 @@ class DayAheadPriceForecastCard extends HTMLElement {
       else this._setView(zoomView(v, action === "in" ? 0.5 : 2, (v.v0 + v.v1) / 2, this._bounds, MIN_SPAN_MS));
     });
     this._renderChart();
+  }
+
+  _legend() {
+    const t = this._t;
+    return `<div class="legend"><span>${esc(t.known)}</span><span class="lfc">${esc(t.forecast)}</span><span class="lprev">${esc(
+      t.previous,
+    )}</span></div>`;
   }
 
   _renderChart() {
@@ -353,6 +376,8 @@ class DayAheadPriceForecastCard extends HTMLElement {
     }"/></clipPath></defs>
           ${ticks}${xt}
           <g clip-path="url(#plot-clip)">
+            <path class="pband" d="${bandPolygon(g.previous, g.x, g.y)}"/>
+            <path class="prev" d="${stepPath(g.previous, g.x, g.y)}"/>
             <path class="band" d="${bandPolygon(g.forecast, g.x, g.y)}"/>
             <path class="known" d="${stepPath(g.known, g.x, g.y)}"/>
             <path class="fc" d="${stepPath(g.forecast, g.x, g.y)}"/>
@@ -530,6 +555,10 @@ class DayAheadPriceForecastCard extends HTMLElement {
       }
       text += `<br><i>${t.forecast}</i>`;
     }
+    const before = this._model.previous.find((q) => q.start === p.start);
+    if (before) {
+      text += `<br><span style="color:var(--secondary-text-color)">${esc(t.previous)}: ${this._fmtValue(before.value)}</span>`;
+    }
     const tip = this.shadowRoot.querySelector(".tip");
     tip.innerHTML = text;
     tip.hidden = false;
@@ -576,12 +605,21 @@ class DayAheadPriceForecastCardEditor extends HTMLElement {
       this._form.addEventListener("value-changed", (e) => {
         e.stopPropagation();
         const v = e.detail.value || {};
-        this._fire({ ...this._config, entity: v.entity, forecast_days: clampDays(v.forecast_days, this._max) });
+        this._fire({
+          ...this._config,
+          entity: v.entity,
+          forecast_days: clampDays(v.forecast_days, this._max),
+          show_previous_forecast: v.show_previous_forecast === true,
+        });
       });
       this.appendChild(this._form);
     }
     const max = (this._max = integrationDays(((this._hass.states || {})[this._config.entity] || {}).attributes));
-    this._labels = { entity: t.entity, forecast_days: t.forecastDays.replace("{max}", max) };
+    this._labels = {
+      entity: t.entity,
+      forecast_days: t.forecastDays.replace("{max}", max),
+      show_previous_forecast: t.showPrevious,
+    };
     this._form.hass = this._hass;
     this._form.schema = [
       {
@@ -590,10 +628,12 @@ class DayAheadPriceForecastCardEditor extends HTMLElement {
         selector: { entity: { domain: "sensor", filter: { domain: "sensor" } } },
       },
       { name: "forecast_days", selector: { number: { min: 1, max, step: 1, mode: "box" } } },
+      { name: "show_previous_forecast", selector: { boolean: {} } },
     ];
     this._form.data = {
       entity: this._config.entity || "",
       forecast_days: clampDays(this._config.forecast_days ?? max, max),
+      show_previous_forecast: this._config.show_previous_forecast === true,
     };
   }
 
