@@ -19,6 +19,7 @@ classDiagram
   class Forecast {
     +points: list~PricePoint~
     +known: list~PricePoint~
+    +previous: list~PricePoint~
     +accuracy: dict
     +limited_to(days, tz) Forecast
   }
@@ -208,7 +209,7 @@ classDiagram
     -drawBox(x0, x1)
   }
   class DayAheadPriceForecastCardEditor {
-    ha-form: entity + forecast_days (max from the sensor)
+    ha-form: entity + forecast_days (max from the sensor) + show_previous_forecast
   }
   class ChartCore {
     <<module>>
@@ -239,7 +240,7 @@ sequenceDiagram
   HA->>Card: hass (sensor changed)
   Card->>Core: toPoints, integrationDays, clampDays, cutForecast(forecast_days)
   Card->>Core: yScale, stepPath, bandPolygon, dayStats
-  Card->>Card: draw SVG and table
+  Card->>Card: draw SVG, table and, when show_previous_forecast is on, the previous forecast (line, band, legend)
   U->>Card: pointermove
   Card->>Core: nearestPoint(time)
   Card->>Card: move hairline, show tooltip

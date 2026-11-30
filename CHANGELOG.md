@@ -6,6 +6,14 @@ and versions follow Home Assistant's scheme: `YEAR.MONTH.N`.
 
 ## [Unreleased]
 
+## [2026.11.6] - 2026-11-30
+
+### Added
+
+- The sensors get a `previous` attribute with the last forecast made before the day-ahead prices of today and
+  tomorrow were published (when the forecast module sends it), and the card can draw it next to the published
+  prices (`show_previous_forecast`, off by default) (#26).
+
 ## [2026.11.5] - 2026-11-30
 
 ### Fixed

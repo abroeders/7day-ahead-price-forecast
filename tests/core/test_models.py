@@ -122,3 +122,43 @@ def test_limited_to_counts_calendar_days_over_dst(payload):
 def test_limited_to_keeps_known_prices(payload):
     forecast = Forecast.from_dict(payload)
     assert forecast.limited_to(1, AMS).known == forecast.known
+
+
+def _previous(payload):
+    return [
+        {
+            "start": "2026-11-27T00:00:00+01:00",
+            "end": "2026-11-27T00:15:00+01:00",
+            "value": 0.13,
+            "p10": 0.1,
+            "p90": 0.18,
+        }
+    ]
+
+
+def test_previous_is_parsed(payload):
+    payload["previous"] = _previous(payload)
+    previous = Forecast.from_dict(payload).previous
+    assert [(p.value, p.p10, p.p90, p.h) for p in previous] == [(0.13, 0.1, 0.18, None)]
+    assert isinstance(previous, tuple)
+
+
+@pytest.mark.parametrize(
+    "value", [None, [], "x", {"a": 1}, [{"start": "2026-11-27T00:00:00+01:00"}], [3]]
+)
+def test_previous_absent_or_malformed_is_empty(payload, value):
+    payload["previous"] = value
+    assert Forecast.from_dict(payload).previous == ()
+
+
+def test_previous_with_broken_band_is_dropped_but_forecast_survives(payload):
+    payload["previous"] = _previous(payload)
+    payload["previous"][0]["p90"] = 0.05
+    forecast = Forecast.from_dict(payload)
+    assert forecast.previous == () and len(forecast.points) == 2
+
+
+def test_limited_to_keeps_previous(payload):
+    payload["previous"] = _previous(payload)
+    cut = Forecast.from_dict(payload).limited_to(1, AMS)
+    assert len(cut.previous) == 1

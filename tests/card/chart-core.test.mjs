@@ -257,3 +257,11 @@ test("integrationDays reads the sensor attribute", () => {
   assert.equal(integrationDays({}), 7);
   assert.equal(integrationDays(undefined), 7);
 });
+
+test("yScale also covers the previous forecast when it is passed with the forecast", () => {
+  const known = [{ start: 0, end: 1, value: 0.1 }];
+  const fc = [{ start: 1, end: 2, value: 0.2, p10: 0.1, p90: 0.3 }];
+  const previous = [{ start: 0, end: 1, value: 0.5, p10: 0.4, p90: 0.9 }];
+  assert.ok(yScale(known, [...fc, ...previous]).max >= 0.9);
+  assert.ok(yScale(known, fc).max < 0.9);
+});

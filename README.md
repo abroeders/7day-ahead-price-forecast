@@ -41,7 +41,8 @@ that are harder.
 - **Tariff variants.** Formulas by start date, time of day and weekday, ready for dynamic grid tariffs.
 - **Chart card included.** Solid line for published prices, dashed line for the forecast, a hairline that follows
   your mouse, a "now" marker and a table with the average and cheapest/most expensive hour per day. Zoom in
-  to see every quarter-hour step. Nothing to install separately.
+  to see every quarter-hour step. Optionally compare with the forecast made before the prices were published.
+  Nothing to install separately.
 - **Reliable.** Two redundant servers with automatic failover; the sensors keep their last forecast when the
   service is down. No account or API key.
 - **Made for automations.** The whole series is an attribute of the sensor: plan the battery, the heat pump or

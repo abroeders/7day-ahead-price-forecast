@@ -24,6 +24,7 @@ class PriceCalculator:
             forecast,
             known=tuple(self._point(p) for p in forecast.known),
             points=tuple(self._point(p) for p in forecast.points),
+            previous=tuple(self._point(p) for p in forecast.previous),
         )
 
     def _point(self, point: PricePoint) -> PricePoint:
