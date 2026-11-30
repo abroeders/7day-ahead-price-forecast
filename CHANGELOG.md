@@ -6,6 +6,12 @@ and versions follow Home Assistant's scheme: `YEAR.MONTH.N`.
 
 ## [Unreleased]
 
+### Changed
+
+- The card writes dates and times in the format of the region of your browser, for example `maandag 30 november`
+  and `23:00` in the Netherlands, instead of `Mon, Nov 30` and `11:00 PM`. An explicit 12 or 24 hour choice in your
+  Home Assistant profile still wins.
+
 ## [2026.11.6] - 2026-11-30
 
 ### Added
