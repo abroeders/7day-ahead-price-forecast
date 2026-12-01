@@ -15,9 +15,9 @@ those days (`days` query parameter, 1 to 7). The price chart card cannot show mo
 
 **How do I compare the forecast with the published prices?** Switch on *Show the previous forecast* in the card
 editor ([Previous forecast](card.md#previous-forecast)): the card then draws the forecast that was made before the
-day-ahead prices of today and tomorrow were published, next to the published prices. The same data is the `previous`
+day-ahead prices were published, next to the published prices. The same data is the `previous`
 attribute of the forecast sensors ([Entities](entities.md)). It is only there when the forecast module sends it, and
-only for the published hours of today and tomorrow.
+over the same range as the published prices.
 
 **Which zones can I choose?** The zones the forecast module reports, see [Available zones](configuration.md#available-zones). If the module cannot be reached when you
 add the base controller, only Netherlands is offered, with a notice. Germany and

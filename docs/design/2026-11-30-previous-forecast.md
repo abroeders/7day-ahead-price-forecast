@@ -22,7 +22,7 @@ price, the card can draw the last forecast made before that price was known.
 
 - Same shape as a forecast point (`start`, `end`, `value`, `p10`, `p90`; the `h` field is not sent). Bare price
   in EUR/kWh.
-- It covers the published hours of today and tomorrow (at most 192 points). The `schema` stays `1`.
+- It covers the same range as `known`. The `schema` stays `1`.
 - Absent, `null` or `[]` all mean "no previous forecast". A server that does not know the field keeps working,
   and a client that does not know it ignores it.
 - `previous` is optional data: when it is malformed (not a list, bad point) the integration drops it, logs a

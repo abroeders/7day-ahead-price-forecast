@@ -3,7 +3,7 @@
 The integration ships a Lovelace card that charts the quarter-hour prices of one forecast sensor
 ([sub-controller](configuration.md)): the published day-ahead prices as a solid line, followed by the forecast as
 a dashed line with its P10–P90 band. Optionally the card also draws the forecast that was made before the prices
-of today and tomorrow were published, so you can see how close it was (see [Previous forecast](#previous-forecast)).
+were published, so you can see how close it was (see [Previous forecast](#previous-forecast)).
 
 ![The card with the hairline on a forecast quarter hour](images/card.png)
 
@@ -43,10 +43,10 @@ prices plus the first day without published prices. The image below shows `forec
 ![The card with three forecast days](images/card-3-days.png)
 
 ## Previous forecast
-With `show_previous_forecast: true` the card draws the forecast that was made *before* the day-ahead prices of
-today and tomorrow were published, as a grey dashed line with a light P10–P90 band, behind the published prices.
+With `show_previous_forecast: true` the card draws the forecast that was made *before* the day-ahead prices were
+known, as a grey dashed line with a light P10–P90 band, behind the published prices.
 That lets you see how close the forecast was. A legend appears under the chart and the tooltip shows the previous
-value of the hovered quarter hour. It only covers the published hours of today and tomorrow; without the
+value of the hovered quarter hour. It covers the same range as the published prices; without the
 `previous` attribute (for example when the forecast module does not send it yet) nothing changes. With the
 option off the card looks as before.
 
