@@ -14,7 +14,7 @@ formula; it updates at every quarter hour. The attributes carry the whole series
 | `forecast_days` | number of forecast days the base controller fetches (1 to 7); the card shows at most this many |
 | `forecast` | up to 7 forecast days (see `forecast_days`) of quarter hours, the first one being the day after the published prices: `start`, `end`, `value` (median), `p10`, `p90` |
 
-| `previous` | only when available: the last forecast made before the prices of today and tomorrow were published, for the published hours of those days: `start`, `end`, `value`, `p10`, `p90` (same price calculation as `known` and `forecast`) |
+| `previous` | only when available: the last forecast made before the published prices were known, for the same range as `known`: `start`, `end`, `value`, `p10`, `p90` (same price calculation as `known` and `forecast`) |
 
 The `known`, `forecast` and `previous` attributes are not stored in the recorder database. The [price chart card](card.md)
 reads them to draw the chart.
