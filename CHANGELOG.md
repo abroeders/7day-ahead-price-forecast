@@ -6,6 +6,10 @@ and versions follow Home Assistant's scheme: `YEAR.MONTH.N`.
 
 ## [Unreleased]
 
+### Added
+
+- France (`FR`) is listed as an available zone, and `hacs.json` declares the supported countries.
+
 ### Changed
 
 - The card writes dates and times in the format of the region of your browser, for example `maandag 30 november`

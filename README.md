@@ -11,7 +11,7 @@
 that forecasts the day-ahead price **per quarter hour for up to 7 days after the last known price day**, with a
 P10–P90 uncertainty band, and a Lovelace chart card that shows it.
 
-**Zones (countries):** the Netherlands (`NL`), Belgium (`BE`), Germany (`DE`) and Luxembourg (`LU`, same market
+**Zones (countries):** the Netherlands (`NL`), Belgium (`BE`), Germany (`DE`), France (`FR`) and Luxembourg (`LU`, same market
 price as Germany). See [Available zones](docs/configuration.md#available-zones).
 
 ![The price chart card: published prices solid, forecast dashed with its band](docs/images/card.png)
@@ -60,7 +60,7 @@ that are harder.
 
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=abroeders&repository=7day-ahead-price-forecast&category=integration)
 
-Requires Home Assistant 2026.3 or newer. Zones: the Netherlands, Belgium, Germany and Luxembourg, see [Available zones](docs/configuration.md#available-zones).
+Requires Home Assistant 2026.3 or newer. Zones: the Netherlands, Belgium, Germany, France and Luxembourg, see [Available zones](docs/configuration.md#available-zones).
 
 <p>
   <img src="docs/images/zone-form.png" alt="Choosing the market zone" width="32%">
