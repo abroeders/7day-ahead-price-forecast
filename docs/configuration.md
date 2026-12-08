@@ -28,6 +28,7 @@ with the same horizon and resolution.
 | `NL` | Netherlands | available |
 | `BE` | Belgium | available |
 | `DE` | Germany | available |
+| `FR` | France | available |
 | `LU` | Luxembourg | available; same market price as Germany (one bidding zone), listed as its own zone |
 
 Only zones the module reports show up in the setup form, so a new zone appears as soon as the module serves it. The published [accuracy](accuracy.md) figures are for the Netherlands. Surcharges, taxes and grid fees differ per
